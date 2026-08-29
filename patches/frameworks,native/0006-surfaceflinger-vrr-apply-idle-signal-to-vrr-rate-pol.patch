@@ -1,0 +1,52 @@
+From 6ac1f069cebef7e05ffc1f2b9fdc5f5415fc4f01 Mon Sep 17 00:00:00 2001
+From: John Galt <johngaltfirstrun@gmail.com>
+Date: Fri, 5 Jun 2026 08:41:53 -0400
+Subject: [PATCH 06/14] surfaceflinger: vrr: apply idle signal to vrr rate
+ policy
+
+Allows signals.idle to reach getRankedFrameRatesLocked, allowing idle
+refresh rate path to select anchor rates. Previously only the overlay
+was updated, making idle signal always false on vrr.
+
+Change-Id: Ie1a3c6b45ae0b9ef7d2977f4c7def20341b49668
+---
+ services/surfaceflinger/Scheduler/Scheduler.cpp | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/services/surfaceflinger/Scheduler/Scheduler.cpp b/services/surfaceflinger/Scheduler/Scheduler.cpp
+index 6cd0f994ae..806563482d 100644
+--- a/services/surfaceflinger/Scheduler/Scheduler.cpp
++++ b/services/surfaceflinger/Scheduler/Scheduler.cpp
+@@ -173,12 +173,14 @@ void Scheduler::initializeIdleTimer(PhysicalDisplayId displayId) {
+                              [this, displayId] {
+                                  if (asPhysicalDisplayId(getPacesetterDisplayId()) != displayId)
+                                      return;
++                                 applyPolicy(&Policy::idleTimer, TimerState::Reset, displayId);
+                                  mSchedulerCallback.vrrDisplayIdle(displayId, false);
+                              },
+                      .onExpired =
+                              [this, displayId] {
+                                  if (asPhysicalDisplayId(getPacesetterDisplayId()) != displayId)
+                                      return;
++                                 applyPolicy(&Policy::idleTimer, TimerState::Expired, displayId);
+                                  mSchedulerCallback.vrrDisplayIdle(displayId, true);
+                              }}});
+ }
+@@ -1677,10 +1679,14 @@ void Scheduler::promotePacesetterDisplay(PromotionParams params,
+                                         }},
+                      .vrr = {.onReset =
+                                      [this, physicalId = *physicalId] {
++                                         applyPolicy(&Policy::idleTimer, TimerState::Reset,
++                                                     physicalId);
+                                          mSchedulerCallback.vrrDisplayIdle(physicalId, false);
+                                      },
+                              .onExpired =
+                                      [this, physicalId = *physicalId] {
++                                         applyPolicy(&Policy::idleTimer, TimerState::Expired,
++                                                     physicalId);
+                                          mSchedulerCallback.vrrDisplayIdle(physicalId, true);
+                                      }}});
+ 
+-- 
+2.56.1
+

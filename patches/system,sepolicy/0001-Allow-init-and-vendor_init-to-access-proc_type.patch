@@ -1,0 +1,28 @@
+From a42247dcc611a3a556d66d41977a6493f2638b72 Mon Sep 17 00:00:00 2001
+From: Hecheng Yu <kde-yyds@qq.com>
+Date: Thu, 16 Apr 2026 19:37:11 +0800
+Subject: [PATCH 1/2] Allow init and vendor_init to access proc_type
+
+Oplus camera needs it
+
+Change-Id: Ibe8d905a496192f09625a97173fbae95af5328c0
+---
+ private/domain.te | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/private/domain.te b/private/domain.te
+index b2e0ded55..db4c9481c 100644
+--- a/private/domain.te
++++ b/private/domain.te
+@@ -1601,7 +1601,7 @@ neverallow * same_process_hwservice:hwservice_manager add;
+ 
+ # These filesystems don't allow files or directories to be created, so the permission
+ # to do so should never be granted.
+-neverallow domain {
++neverallow { domain -init -vendor_init } {
+   proc_type
+   sysfs_type
+   # some partners mistakenly mark files in tracefs with both tracefs_type
+-- 
+2.56.1
+

@@ -1,0 +1,36 @@
+From 99689717a832f3cf7df9d3b9571945372ca322ae Mon Sep 17 00:00:00 2001
+From: likw <1912283462@qq.com>
+Date: Sat, 20 Jun 2026 10:31:46 +0800
+Subject: [PATCH 13/14] inputflinger: drop motion event when
+ MotionEvent::split() fails
+
+When MotionEvent::split() returns an error (e.g., pointer count mismatch
+between the bitmask and the actual event), drop the event instead of
+crashing system_server with LOG(FATAL).
+
+Change-Id: I100592ad98c35a53d49a41f8ff7ec54fe4c4c0f1
+---
+ services/inputflinger/dispatcher/InputDispatcher.cpp | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/services/inputflinger/dispatcher/InputDispatcher.cpp b/services/inputflinger/dispatcher/InputDispatcher.cpp
+index abedcb2600..dac520b926 100644
+--- a/services/inputflinger/dispatcher/InputDispatcher.cpp
++++ b/services/inputflinger/dispatcher/InputDispatcher.cpp
+@@ -4811,9 +4811,10 @@ std::unique_ptr<MotionEntry> InputDispatcher::splitMotionEvent(
+                                originalMotionEntry.pointerCoords, pointerIds,
+                                [&]() { return originalMotionEntry.getDescription(); });
+     if (!result.has_value()) {
+-        logDispatchStateLocked();
+-        LOG(FATAL) << "Could not split motion: " << originalMotionEntry
+-                   << ", pointers: " << pointerIds << " : " << result.error();
++        ALOGW("Could not split motion: %s, pointers: %s : %s",
++              originalMotionEntry.getDescription().c_str(),
++              pointerIds.to_string().c_str(),
++              result.error().message().c_str());
+         return nullptr;
+     }
+     const auto& [action, pointerProperties, pointerCoords] = *result;
+-- 
+2.56.1
+
