@@ -1,0 +1,26 @@
+From 5b19c8c6e1845a4604bd328781732abd23378a28 Mon Sep 17 00:00:00 2001
+From: Kill3rEz <98993017+Kill3rEz@users.noreply.github.com>
+Date: Wed, 17 Jun 2026 15:58:19 +0200
+Subject: [PATCH 4/7] Add Oplus user data member to StagefrightRecorder
+
+Add mOplusUserData field for OPLUSHDR support.
+OnePlus/OPPO patch adding a private member to store HDR-related video recording data.
+---
+ media/libmediaplayerservice/StagefrightRecorder.h | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/media/libmediaplayerservice/StagefrightRecorder.h b/media/libmediaplayerservice/StagefrightRecorder.h
+index 3832fe77a3..cc32e175de 100644
+--- a/media/libmediaplayerservice/StagefrightRecorder.h
++++ b/media/libmediaplayerservice/StagefrightRecorder.h
+@@ -114,6 +114,7 @@ private:
+     void updateMetrics();
+ 
+     AString mLogSessionId;
++    AString mOplusUserData;  // [PATCH OPLUSHDR]
+     audio_source_t mAudioSource;
+     privacy_sensitive_t mPrivacySensitive;
+     video_source mVideoSource;
+-- 
+2.56.1
+

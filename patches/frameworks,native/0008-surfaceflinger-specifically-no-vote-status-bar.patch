@@ -1,0 +1,42 @@
+From 37795f580272939a766a1c6218aace219b6603ee Mon Sep 17 00:00:00 2001
+From: John Galt <johngaltfirstrun@gmail.com>
+Date: Fri, 5 Jun 2026 12:52:10 -0400
+Subject: [PATCH 08/14] surfaceflinger: specifically no-vote status bar
+
+Change-Id: I165b890b5555721c817cd56a267545cd96ff3d3e
+---
+ services/surfaceflinger/Layer.h                    | 2 ++
+ services/surfaceflinger/Scheduler/LayerHistory.cpp | 4 ++++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/services/surfaceflinger/Layer.h b/services/surfaceflinger/Layer.h
+index 2547eebd57..1124422de2 100644
+--- a/services/surfaceflinger/Layer.h
++++ b/services/surfaceflinger/Layer.h
+@@ -381,6 +381,8 @@ public:
+     sp<IBinder> getHandle();
+     const std::string& getName() const { return mName; }
+ 
++    gui::WindowInfo::Type getWindowType() const { return mWindowType; }
++
+     virtual uid_t getOwnerUid() const { return mOwnerUid; }
+ 
+     // Returns true if there is a previous buffer
+diff --git a/services/surfaceflinger/Scheduler/LayerHistory.cpp b/services/surfaceflinger/Scheduler/LayerHistory.cpp
+index 9d1ee3360c..ee65716ef3 100644
+--- a/services/surfaceflinger/Scheduler/LayerHistory.cpp
++++ b/services/surfaceflinger/Scheduler/LayerHistory.cpp
+@@ -369,6 +369,10 @@ void LayerHistory::partitionLayers(nsecs_t now) {
+                 info->resetLayerVote();
+             }
+ 
++	    if (it->second.first->getWindowType() == gui::WindowInfo::Type::STATUS_BAR) {
++                info->setLayerVote({LayerVoteType::NoVote, Fps()});
++            }
++
+             it++;
+         } else {
+             if (CC_UNLIKELY(mTraceEnabled)) {
+-- 
+2.56.1
+
