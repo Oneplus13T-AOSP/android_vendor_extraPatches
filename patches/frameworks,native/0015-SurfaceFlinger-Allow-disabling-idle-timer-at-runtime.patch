@@ -1,0 +1,33 @@
+From 7ae9cd18948bae4b0a88ee4367d1d09f8e19b5a1 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sat, 12 Dec 2026 12:35:40 +0530
+Subject: [PATCH] SurfaceFlinger: Allow disabling idle timer at runtime
+
+Ignore idle timer expiry while sys.surface_flinger.idle_timer_disabled
+is set, so panels with their own idle refresh rate handling stay in
+the peak mode instead of being switched down.
+
+Change-Id: I9f5e94b079e947bd6c24fa17cfd75ca732abcd82
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ services/surfaceflinger/Scheduler/Scheduler.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/services/surfaceflinger/Scheduler/Scheduler.cpp b/services/surfaceflinger/Scheduler/Scheduler.cpp
+index 806563482d..85437628c2 100644
+--- a/services/surfaceflinger/Scheduler/Scheduler.cpp
++++ b/services/surfaceflinger/Scheduler/Scheduler.cpp
+@@ -1431,6 +1431,10 @@ void Scheduler::kernelIdleTimerCallback(PhysicalDisplayId displayId, TimerState
+ void Scheduler::idleTimerCallback(PhysicalDisplayId displayId, TimerState state) {
+     if (asPhysicalDisplayId(getPacesetterDisplayId()) != displayId) return;
+ 
++    if (state == TimerState::Expired &&
++        base::GetBoolProperty("sys.surface_flinger.idle_timer_disabled", false)) {
++        state = TimerState::Reset;
++    }
+     applyPolicy(&Policy::idleTimer, state, displayId);
+     SFTRACE_INT("ExpiredIdleTimer", static_cast<int>(state));
+ }
+-- 
+2.56.1
+
